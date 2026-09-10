@@ -3,6 +3,16 @@ spring:
     active: prod
   application:
     name: Arex web service
+  autoconfigure:
+    # redisson-spring-boot-starter auto-config unconditionally connects to
+    # localhost:6379 at startup; our own RedisConfiguration wires the client
+    # only when arex.cache.provider=redis, so disable the starter here.
+    exclude: org.redisson.spring.starter.RedissonAutoConfigurationV2
+  datasource:
+    url: ${AREX_MYSQL_URL:jdbc:mysql://localhost:3306/arex_storage_db?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf8&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true}
+    username: ${AREX_MYSQL_USER:root}
+    password: ${AREX_MYSQL_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
   jackson:
     serialization:
       FAIL_ON_EMPTY_BEANS: false
@@ -13,6 +23,10 @@ spring:
       matching-strategy: ANT_PATH_MATCHER
   main:
     log-startup-info: false
+
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
 
 management:
   endpoints:
@@ -30,6 +44,9 @@ info:
     name: arex web service
 
 arex:
+  cache:
+    # cache/lock provider: local(in-process, single instance) | redis(shared, multi instance)
+    provider: ${AREX_CACHE_PROVIDER:local}
   config:
     # default for replay schedule settings
     default:
@@ -54,6 +71,15 @@ arex:
   jwt:
     secret: arex
   api:
+    # persistence backend: mysql | mongodb(legacy)
+    repository:
+      type: ${AREX_REPOSITORY_TYPE:mysql}
+    # offline login: bypass the external mail service and accept a fixed
+    # verification code (any account is created on demand as verified). For
+    # offline / standalone deployments; set enabled=false in production.
+    offline-login:
+      enabled: ${AREX_OFFLINE_LOGIN:true}
+      code: ${AREX_OFFLINE_LOGIN_CODE:888888}
     case:
       inherited: true
     redis:
@@ -92,4 +118,3 @@ arex:
     port: 20090
 pom:
   version: ${project.version}
-

@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
@@ -24,6 +25,7 @@ import org.springframework.stereotype.Repository;
 
 @Slf4j
 @Repository
+@ConditionalOnProperty(name = "arex.api.repository.type", havingValue = "mongodb")
 public class ScheduleConfigurationRepositoryImpl implements
     ConfigRepositoryProvider<ScheduleConfiguration> {
 

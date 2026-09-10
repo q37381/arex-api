@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.mongodb.core.FindAndModifyOptions;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
@@ -21,6 +22,7 @@ import org.springframework.stereotype.Component;
  * Created by rchen9 on 2023/2/28.
  */
 @Component
+@ConditionalOnProperty(name = "arex.api.repository.type", havingValue = "mongodb")
 public class CaseSummaryRepositoryImpl implements CaseSummaryRepository {
 
   private static final String PLAN_ID = "planId";

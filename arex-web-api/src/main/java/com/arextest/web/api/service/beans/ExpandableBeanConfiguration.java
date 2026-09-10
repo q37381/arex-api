@@ -7,6 +7,7 @@ import com.arextest.web.core.business.filesystem.FileSystemService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Lazy;
@@ -24,6 +25,7 @@ public class ExpandableBeanConfiguration {
   @Lazy(false)
   @Bean
   @ConditionalOnMissingBean(name = "oldDataCleaner")
+  @ConditionalOnProperty(name = "arex.api.repository.type", havingValue = "mongodb")
   public OldDataCleaner oldDataCleaner(CacheProvider cacheProvider,
       MongoTemplate mongoTemplate, SystemConfigurationRepositoryImpl systemConfigurationRepository,
       @Value("${arex.api.redis.lease-time}") long redisLeaseTime) {

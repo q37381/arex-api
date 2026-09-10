@@ -6,10 +6,12 @@ import com.arextest.web.model.dao.mongodb.ManualReportPlanCollection;
 import com.arextest.web.model.dto.manualreport.ManualReportPlanDto;
 import com.arextest.web.model.mapper.ManualReportPlanMapper;
 import jakarta.annotation.Resource;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.stereotype.Component;
 
 @Component
+@ConditionalOnProperty(name = "arex.api.repository.type", havingValue = "mongodb")
 public class ManualReportPlanRepositoryImpl implements ManualReportPlanRepository {
 
   @Resource

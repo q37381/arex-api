@@ -22,6 +22,8 @@ import org.apache.commons.lang3.tuple.MutablePair;
 import org.apache.commons.lang3.tuple.Pair;
 import org.apache.logging.log4j.util.Strings;
 import org.bson.Document;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -41,6 +43,7 @@ import java.util.HashSet;
 
 @Slf4j
 @Component
+@ConditionalOnProperty(name = "arex.api.repository.type", havingValue = "mongodb")
 public class ReplayCompareResultRepositoryImpl implements ReplayCompareResultRepository {
 
   private static final String PLAN_ID = "planId";
@@ -62,7 +65,7 @@ public class ReplayCompareResultRepositoryImpl implements ReplayCompareResultRep
   private static final String MAX_CREATE_DATE = "maxCreateDate";
   private static final String MAX_DIFF_CODE = "maxDiffCode";
 
-  @Resource
+  @Autowired(required = false)
   private MongoTemplate mongoTemplate;
 
   @Override

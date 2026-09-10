@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
@@ -21,6 +22,7 @@ import org.springframework.stereotype.Component;
  */
 @Slf4j
 @Component
+@ConditionalOnProperty(name = "arex.api.repository.type", havingValue = "mongodb")
 public class LabelRepositoryImpl implements LabelRepository {
 
   private static String WORKSPACE_ID = "workspaceId";

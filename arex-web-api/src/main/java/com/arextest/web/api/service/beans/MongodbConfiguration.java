@@ -11,18 +11,22 @@ import org.bson.codecs.configuration.CodecRegistry;
 import org.bson.codecs.pojo.PojoCodecProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.mongodb.MongoDatabaseFactory;
 import org.springframework.data.mongodb.core.MongoOperations;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.SimpleMongoClientDatabaseFactory;
+import org.springframework.data.mongodb.core.convert.DbRefResolver;
+import org.springframework.data.mongodb.core.convert.DefaultDbRefResolver;
 import org.springframework.data.mongodb.core.convert.DefaultMongoTypeMapper;
 import org.springframework.data.mongodb.core.convert.MappingMongoConverter;
-import org.springframework.data.mongodb.core.convert.MongoConverter;
+import org.springframework.data.mongodb.core.mapping.MongoMappingContext;
 
 @Slf4j
 @Configuration
+@ConditionalOnProperty(name = "arex.api.repository.type", havingValue = "mongodb")
 public class MongodbConfiguration {
 
   private static final String AREX_STORAGE_DB = "arex_storage_db";
@@ -56,12 +60,17 @@ public class MongodbConfiguration {
 
   @Bean
   @ConditionalOnMissingBean(MongoOperations.class)
-  public MongoTemplate mongoTemplate(MongoDatabaseFactory factory, MongoConverter converter) {
-    // remove the field "_class" in the document.
+  public MongoTemplate mongoTemplate(MongoDatabaseFactory factory) {
+    // Build the converter manually: MongoDataAutoConfiguration is excluded
+    // application-wide (the mysql backend must not require mongo beans), so no
+    // MongoConverter is auto-provided. Mirrors the schedule edition and removes
+    // the "_class" type mapper field.
     // https://stackoverflow.com/questions/6810488/spring-data-mongodb-mappingmongoconverter-remove-class/
-    MappingMongoConverter mappingMongoConverter = (MappingMongoConverter) converter;
-    mappingMongoConverter.setTypeMapper(new DefaultMongoTypeMapper(null));
-
-    return new MongoTemplate(factory, mappingMongoConverter);
+    DbRefResolver dbRefResolver = new DefaultDbRefResolver(factory);
+    MappingMongoConverter converter =
+        new MappingMongoConverter(dbRefResolver, new MongoMappingContext());
+    converter.setTypeMapper(new DefaultMongoTypeMapper(null));
+    converter.afterPropertiesSet();
+    return new MongoTemplate(factory, converter);
   }
 }

@@ -8,6 +8,8 @@ import com.arextest.web.model.enums.ReplayStatusType;
 import com.arextest.web.model.mapper.PlanItemMapper;
 import com.mongodb.client.result.DeleteResult;
 import org.apache.logging.log4j.util.Strings;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.mongodb.core.FindAndModifyOptions;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
@@ -24,6 +26,7 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Component
+@ConditionalOnProperty(name = "arex.api.repository.type", havingValue = "mongodb")
 public class ReportPlanItemStatisticRepositoryImpl implements ReportPlanItemStatisticRepository {
 
   private static final String DOT = ".";
@@ -41,7 +44,7 @@ public class ReportPlanItemStatisticRepositoryImpl implements ReportPlanItemStat
   private static final String TOTAL_CASE_COUNT = "totalCaseCount";
   private static final String ERROR_MESSAGE = "errorMessage";
 
-  @Resource
+  @Autowired(required = false)
   private MongoTemplate mongoTemplate;
 
   @Override

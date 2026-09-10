@@ -18,6 +18,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.mongodb.core.BulkOperations;
 import org.springframework.data.mongodb.core.FindAndModifyOptions;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -31,10 +32,11 @@ import org.springframework.stereotype.Repository;
  */
 @Slf4j
 @Repository
+@ConditionalOnProperty(name = "arex.api.repository.type", havingValue = "mongodb")
 public class ComparisonExclusionsConfigurationRepositoryImpl
     implements ConfigRepositoryProvider<ComparisonExclusionsConfiguration> {
 
-  @Autowired
+  @Autowired(required = false)
   MongoTemplate mongoTemplate;
 
   @Override

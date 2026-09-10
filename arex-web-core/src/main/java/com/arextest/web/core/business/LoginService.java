@@ -20,6 +20,7 @@ import java.util.List;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 @Slf4j
@@ -31,6 +32,18 @@ public class LoginService {
   private static final String VERIFICATION_CODE_EMAIL_TEMPLATE = "classpath:verificationCodeEmailTemplate.htm";
   private static final String GUEST_PREFIX = "GUEST_";
   private static final SecureRandom random = new SecureRandom();
+
+  /**
+   * Offline login switch. When enabled the external mail service is bypassed:
+   * getVerificationCode succeeds without sending an email, and verify() accepts
+   * the fixed code below for any account (created on demand as VERIFIED). Intended
+   * for offline / standalone deployments only - keep it disabled in production.
+   */
+  @Value("${arex.api.offline-login.enabled:false}")
+  private boolean offlineLoginEnabled;
+
+  @Value("${arex.api.offline-login.code:888888}")
+  private String offlineLoginCode;
 
   @Resource
   private UserRepository userRepository;
@@ -45,6 +58,15 @@ public class LoginService {
   private JWTService jwtService;
 
   public Boolean sendVerifyCodeByEmail(String emailTo) {
+    // Offline login: the external mail service is unreachable, so skip sending and
+    // let the fixed offline code (arex.api.offline-login.code) authenticate the
+    // user in verify(). The account is created on demand so it can log in directly.
+    if (offlineLoginEnabled) {
+      ensureOfflineUser(emailTo);
+      LOGGER.info("Offline login enabled, verification code for [{}] is [{}]", emailTo,
+          offlineLoginCode);
+      return true;
+    }
     String template = loadResource.getResource(VERIFICATION_CODE_EMAIL_TEMPLATE);
     UserDto user = new UserDto();
     user.setUserName(emailTo);
@@ -63,13 +85,20 @@ public class LoginService {
   public VerifyResponseType verify(VerifyRequestType request) {
     VerifyResponseType responseType = new VerifyResponseType();
 
-    boolean exist = userRepository.verify(request.getUserName(), request.getVerificationCode());
-
-    if (exist) {
-      UserDto userDto = new UserDto();
-      userDto.setUserName(request.getUserName());
-      userDto.setVerificationCode(generateVerificationCode());
-      exist = userRepository.saveUser(userDto);
+    boolean exist;
+    if (offlineLoginEnabled && offlineLoginCode.equals(request.getVerificationCode())) {
+      // Offline master code: accept without the emailed code / 5-minute window,
+      // creating the account on demand so post-login queries work normally.
+      ensureOfflineUser(request.getUserName());
+      exist = true;
+    } else {
+      exist = userRepository.verify(request.getUserName(), request.getVerificationCode());
+      if (exist) {
+        UserDto userDto = new UserDto();
+        userDto.setUserName(request.getUserName());
+        userDto.setVerificationCode(generateVerificationCode());
+        exist = userRepository.saveUser(userDto);
+      }
     }
     if (exist) {
       responseType.setSuccess(true);
@@ -147,6 +176,22 @@ public class LoginService {
 
   public List<UserDto> queryVerifiedUseWithKeyword(String keyword) {
     return userRepository.queryVerifiedUseWithKeyword(keyword);
+  }
+
+  /**
+   * Create the offline account on demand as VERIFIED. No-op when the user name is
+   * blank or already exists, so an existing profile / favorite apps are never
+   * overwritten by the upsert.
+   */
+  private void ensureOfflineUser(String userName) {
+    if (StringUtils.isBlank(userName)
+        || Boolean.TRUE.equals(userRepository.existUserName(userName))) {
+      return;
+    }
+    UserDto user = new UserDto();
+    user.setUserName(userName);
+    user.setStatus(UserStatusType.VERIFIED);
+    userRepository.saveUser(user);
   }
 
   private String generateVerificationCode() {

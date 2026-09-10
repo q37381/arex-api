@@ -11,6 +11,7 @@ import com.mongodb.client.result.UpdateResult;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.mongodb.core.FindAndModifyOptions;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
@@ -27,6 +28,7 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Repository
+@ConditionalOnProperty(name = "arex.api.repository.type", havingValue = "mongodb")
 public class ComparisonIgnoreCategoryConfigurationRepositoryImpl
     implements ConfigRepositoryProvider<ComparisonIgnoreCategoryConfiguration> {
 

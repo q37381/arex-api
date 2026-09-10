@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <Configuration>
     <Appenders>
-        <NoSql name="Mongo4">
-            <ArexMongoDb4 capped="true" collectionSize="104857600"
-              connection="${sys:arex.mongo.uri}"
-            />
-        </NoSql>
+        <!-- The Mongo4 NoSql appender (writes com.arextest logs into the mongo
+             `logs` collection) is removed for the offline / mysql deployment: it
+             opens a MongoClient to ${sys:arex.mongo.uri} at startup and, with no
+             MongoDB reachable, blocks ~30s per log event on server selection,
+             which hangs startup. Logs now go to the rolling file only. -->
         <RollingFile fileName="logs/app.log"
           filePattern="logs/app.%d{yyyy-MM-dd.HH}.log"
           name="RollingFile">
@@ -23,9 +23,6 @@
     </Appenders>
 
     <Loggers>
-        <Logger level="INFO" name="com.arextest">
-            <AppenderRef ref="Mongo4"/>
-        </Logger>
         <Root level="info">
             <AppenderRef ref="RollingFile"/>
         </Root>

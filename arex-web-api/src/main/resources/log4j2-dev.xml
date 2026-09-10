@@ -1,11 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <Configuration>
   <Appenders>
-    <NoSql name="Mongo4">
-      <ArexMongoDb4 capped="true" collectionSize="104857600"
-        connection="${sys:arex.mongo.uri}"
-      />
-    </NoSql>
+    <!-- Mongo4 NoSql appender removed for the offline / mysql deployment: it
+         connects to ${sys:arex.mongo.uri} at startup and blocks ~30s per log
+         event when MongoDB is unreachable, hanging startup. -->
     <RollingFile fileName="logs/app.log"
       filePattern="logs/app.%d{yyyy-MM-dd.HH}.log"
       name="RollingFile">
@@ -26,9 +24,6 @@
   </Appenders>
 
   <Loggers>
-    <Logger level="INFO" name="com.arextest">
-      <AppenderRef ref="Mongo4"/>
-    </Logger>
     <Root level="info">
       <AppenderRef ref="RollingFile"/>
       <AppenderRef ref="Console"/>

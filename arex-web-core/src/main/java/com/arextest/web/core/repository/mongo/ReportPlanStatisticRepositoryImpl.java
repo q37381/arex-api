@@ -23,6 +23,8 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.MutablePair;
 import org.apache.commons.lang3.tuple.Pair;
 import org.bson.Document;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -45,11 +47,12 @@ import org.springframework.util.CollectionUtils;
 
 @Slf4j
 @Component
+@ConditionalOnProperty(name = "arex.api.repository.type", havingValue = "mongodb")
 public class ReportPlanStatisticRepositoryImpl implements ReportPlanStatisticRepository {
 
   private static final String DATE_TIME = "dateTime";
 
-  @Resource
+  @Autowired(required = false)
   private MongoTemplate mongoTemplate;
 
   @Override

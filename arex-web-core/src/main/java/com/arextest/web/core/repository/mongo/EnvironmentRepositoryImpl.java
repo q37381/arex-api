@@ -8,6 +8,7 @@ import com.arextest.web.model.mapper.EnvironmentMapper;
 import java.util.List;
 import jakarta.annotation.Resource;
 import org.bson.types.ObjectId;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.mongodb.core.FindAndModifyOptions;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
@@ -16,6 +17,7 @@ import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Component;
 
 @Component
+@ConditionalOnProperty(name = "arex.api.repository.type", havingValue = "mongodb")
 public class EnvironmentRepositoryImpl implements EnvironmentRepository {
 
   private static final String WORKSPACE_ID = "workspaceId";
