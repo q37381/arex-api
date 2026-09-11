@@ -3,7 +3,7 @@ package com.arextest.web.core.repository.mysql;
 import lombok.Data;
 
 /**
- * Flat relational row of the `User` table (mongo User collection). Column names
+ * Flat relational row of the `user` table (mongo User collection). Column names
  * map to these fields via mybatis map-underscore-to-camel-case. favoriteApps is
  * persisted as a JSON text column.
  */

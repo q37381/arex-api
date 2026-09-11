@@ -3,7 +3,7 @@ package com.arextest.web.core.repository.mysql;
 import lombok.Data;
 
 /**
- * Flat row of the `FSTraceLog` table (mongo FSTraceLog collection). The
+ * Flat row of the `fs_trace_log` table (mongo FSTraceLog collection). The
  * node / items columns keep the zstd-compressed base64 payloads produced by
  * {@link com.arextest.web.model.mapper.FSTraceLogMapper}, so they are stored
  * verbatim here and decoded by the same mapper on read.

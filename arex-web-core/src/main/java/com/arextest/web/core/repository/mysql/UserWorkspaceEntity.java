@@ -3,7 +3,7 @@ package com.arextest.web.core.repository.mysql;
 import lombok.Data;
 
 /**
- * Flat relational row of the `UserWorkspace` table (mongo UserWorkspace
+ * Flat relational row of the `user_workspace` table (mongo UserWorkspace
  * collection). (user_name, workspace_id) is unique, mirroring the mongo compound
  * query key.
  */

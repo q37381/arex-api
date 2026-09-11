@@ -26,7 +26,7 @@ public class ComparisonListSortMysqlRepository
 
   @Autowired
   public ComparisonListSortMysqlRepository(ComparisonConfigMapper mapper) {
-    this.delegate = new ComparisonConfigMysqlDelegate<>(mapper, "ConfigComparisonListSort",
+    this.delegate = new ComparisonConfigMysqlDelegate<>(mapper, "config_comparison_list_sort",
         ConfigComparisonListSortCollection.class,
         ConfigComparisonListSortMapper.INSTANCE::dtoFromDao,
         ConfigComparisonListSortMapper.INSTANCE::daoFromDto,

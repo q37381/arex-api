@@ -27,7 +27,7 @@ public class ComparisonTransformMysqlRepository
 
   @Autowired
   public ComparisonTransformMysqlRepository(ComparisonConfigMapper mapper) {
-    this.delegate = new ComparisonConfigMysqlDelegate<>(mapper, "ConfigComparisonTransform",
+    this.delegate = new ComparisonConfigMysqlDelegate<>(mapper, "config_comparison_transform",
         ConfigComparisonTransformCollection.class,
         ConfigComparisonTransformMapper.INSTANCE::dtoFromDao,
         ConfigComparisonTransformMapper.INSTANCE::daoFromDto,

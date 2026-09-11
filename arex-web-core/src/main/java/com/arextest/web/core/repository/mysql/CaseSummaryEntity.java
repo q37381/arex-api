@@ -3,7 +3,7 @@ package com.arextest.web.core.repository.mysql;
 import lombok.Data;
 
 /**
- * Whole-document row of the `CaseSummary` table. The mongo collection nests a
+ * Whole-document row of the `case_summary` table. The mongo collection nests a
  * {@code List<DiffDetailDao>}, so only the upsert / query keys (planId,
  * planItemId, recordId) are promoted to columns and the full document is kept as
  * JSON in {@code doc}.

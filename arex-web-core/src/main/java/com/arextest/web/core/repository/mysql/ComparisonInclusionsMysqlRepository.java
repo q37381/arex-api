@@ -24,7 +24,7 @@ public class ComparisonInclusionsMysqlRepository
 
   @Autowired
   public ComparisonInclusionsMysqlRepository(ComparisonConfigMapper mapper) {
-    this.delegate = new ComparisonConfigMysqlDelegate<>(mapper, "ConfigComparisonInclusions",
+    this.delegate = new ComparisonConfigMysqlDelegate<>(mapper, "config_comparison_inclusions",
         ConfigComparisonInclusionsCollection.class,
         ConfigComparisonInclusionsMapper.INSTANCE::dtoFromDao,
         ConfigComparisonInclusionsMapper.INSTANCE::daoFromDto,

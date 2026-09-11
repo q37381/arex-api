@@ -9,7 +9,7 @@ import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
 /**
- * MyBatis mapper of the `AppContract` table. The mongo collection is flat (all
+ * MyBatis mapper of the `app_contract` table. The mongo collection is flat (all
  * scalar columns, {@code contract} holds the serialized contract text), so the
  * collection itself is the row type. {@code contract} is backticked defensively.
  * The {@code updateById} statement only sets non-null columns, mirroring mongo's
@@ -21,42 +21,42 @@ public interface AppContractMapper {
   String COLUMNS = "id, app_id, contract_type, operation_id, operation_name, operation_type, "
       + "`contract`, data_change_create_time, data_change_update_time";
 
-  @Select("SELECT " + COLUMNS + " FROM `AppContract` WHERE id = #{id}")
+  @Select("SELECT " + COLUMNS + " FROM `app_contract` WHERE id = #{id}")
   AppContractCollection selectById(@Param("id") String id);
 
-  @Select("<script>SELECT " + COLUMNS + " FROM `AppContract` WHERE operation_id IN "
+  @Select("<script>SELECT " + COLUMNS + " FROM `app_contract` WHERE operation_id IN "
       + "<foreach collection='opIds' item='op' open='(' separator=',' close=')'>#{op}</foreach>"
       + "</script>")
   List<AppContractCollection> selectByOperationIds(@Param("opIds") List<String> opIds);
 
-  @Select("SELECT " + COLUMNS + " FROM `AppContract` WHERE id = #{id} "
+  @Select("SELECT " + COLUMNS + " FROM `app_contract` WHERE id = #{id} "
       + "AND contract_type = #{contractType} LIMIT 1")
   AppContractCollection selectByIdAndType(@Param("id") String id,
       @Param("contractType") Integer contractType);
 
-  @Select("SELECT " + COLUMNS + " FROM `AppContract` WHERE operation_id = #{operationId} "
+  @Select("SELECT " + COLUMNS + " FROM `app_contract` WHERE operation_id = #{operationId} "
       + "AND contract_type = #{contractType} LIMIT 1")
   AppContractCollection selectByOperationIdAndType(@Param("operationId") String operationId,
       @Param("contractType") Integer contractType);
 
-  @Select("SELECT " + COLUMNS + " FROM `AppContract` WHERE app_id = #{appId} "
+  @Select("SELECT " + COLUMNS + " FROM `app_contract` WHERE app_id = #{appId} "
       + "AND contract_type = #{contractType} LIMIT 1")
   AppContractCollection selectByAppIdAndType(@Param("appId") String appId,
       @Param("contractType") Integer contractType);
 
-  @Select("SELECT " + COLUMNS + " FROM `AppContract` WHERE operation_id = #{operationId} "
+  @Select("SELECT " + COLUMNS + " FROM `app_contract` WHERE operation_id = #{operationId} "
       + "AND operation_type = #{operationType} AND operation_name = #{operationName} LIMIT 1")
   AppContractCollection selectByDependency(@Param("operationId") String operationId,
       @Param("operationType") String operationType, @Param("operationName") String operationName);
 
-  @Select("SELECT " + COLUMNS + " FROM `AppContract` WHERE operation_id = #{operationId} "
+  @Select("SELECT " + COLUMNS + " FROM `app_contract` WHERE operation_id = #{operationId} "
       + "AND operation_type = #{operationType} AND operation_name = #{operationName} "
       + "AND contract_type = #{contractType} LIMIT 1")
   AppContractCollection selectByDependencyAndType(@Param("operationId") String operationId,
       @Param("operationType") String operationType, @Param("operationName") String operationName,
       @Param("contractType") Integer contractType);
 
-  @Select("<script>SELECT " + COLUMNS + " FROM `AppContract` "
+  @Select("<script>SELECT " + COLUMNS + " FROM `app_contract` "
       + "<where>"
       + "<if test='@org.apache.commons.lang3.StringUtils@isNotBlank(appId)'>"
       + "AND app_id = #{appId}</if>"
@@ -66,20 +66,20 @@ public interface AppContractMapper {
   List<AppContractCollection> selectByAppIdOperationId(@Param("appId") String appId,
       @Param("operationId") String operationId);
 
-  @Select("SELECT " + COLUMNS + " FROM `AppContract` WHERE app_id = #{appId}")
+  @Select("SELECT " + COLUMNS + " FROM `app_contract` WHERE app_id = #{appId}")
   List<AppContractCollection> selectByAppId(@Param("appId") String appId);
 
-  @Select("SELECT " + COLUMNS + " FROM `AppContract` WHERE app_id = #{appId} "
+  @Select("SELECT " + COLUMNS + " FROM `app_contract` WHERE app_id = #{appId} "
       + "AND operation_name = #{operationName} AND operation_type = #{operationType}")
   List<AppContractCollection> selectDependencyWithAppId(@Param("appId") String appId,
       @Param("operationName") String operationName, @Param("operationType") String operationType);
 
-  @Insert("INSERT INTO `AppContract` (" + COLUMNS + ") VALUES (#{id}, #{appId}, #{contractType}, "
+  @Insert("INSERT INTO `app_contract` (" + COLUMNS + ") VALUES (#{id}, #{appId}, #{contractType}, "
       + "#{operationId}, #{operationName}, #{operationType}, #{contract}, "
       + "#{dataChangeCreateTime}, #{dataChangeUpdateTime})")
   int insert(AppContractCollection collection);
 
-  @Update("<script>UPDATE `AppContract` <set>"
+  @Update("<script>UPDATE `app_contract` <set>"
       + "<if test='appId != null'>app_id = #{appId},</if>"
       + "<if test='contractType != null'>contract_type = #{contractType},</if>"
       + "<if test='operationId != null'>operation_id = #{operationId},</if>"

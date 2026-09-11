@@ -3,7 +3,7 @@ package com.arextest.web.core.repository.mysql;
 import lombok.Data;
 
 /**
- * Whole-document row of the `SceneInfo` table. The mongo collection nests a
+ * Whole-document row of the `scene_info` table. The mongo collection nests a
  * {@code List<SubSceneInfoDao>} and a {@code Map<String, SubSceneInfoDao>}, so
  * only the query / mutation keys (planId, planItemId, categoryKey, code,
  * reCalculated) are promoted to columns and the full document is kept as JSON in

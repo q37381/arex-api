@@ -27,7 +27,7 @@ public class ComparisonIgnoreCategoryMysqlRepository
 
   @Autowired
   public ComparisonIgnoreCategoryMysqlRepository(ComparisonConfigMapper mapper) {
-    this.delegate = new ComparisonConfigMysqlDelegate<>(mapper, "ConfigComparisonIgnoreCategory",
+    this.delegate = new ComparisonConfigMysqlDelegate<>(mapper, "config_comparison_ignore_category",
         ConfigComparisonIgnoreCategoryCollection.class,
         ConfigComparisonIgnoreCategoryMapper.INSTANCE::dtoFromDao,
         ConfigComparisonIgnoreCategoryMapper.INSTANCE::daoFromDto,

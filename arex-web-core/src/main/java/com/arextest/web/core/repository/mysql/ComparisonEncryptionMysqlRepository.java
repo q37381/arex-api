@@ -25,7 +25,7 @@ public class ComparisonEncryptionMysqlRepository
 
   @Autowired
   public ComparisonEncryptionMysqlRepository(ComparisonConfigMapper mapper) {
-    this.delegate = new ComparisonConfigMysqlDelegate<>(mapper, "ConfigComparisonEncryption",
+    this.delegate = new ComparisonConfigMysqlDelegate<>(mapper, "config_comparison_encryption",
         ConfigComparisonEncryptionCollection.class,
         ConfigComparisonEncryptionMapper.INSTANCE::dtoFromDao,
         ConfigComparisonEncryptionMapper.INSTANCE::daoFromDto,

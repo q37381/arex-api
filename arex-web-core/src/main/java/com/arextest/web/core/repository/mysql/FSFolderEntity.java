@@ -3,7 +3,7 @@ package com.arextest.web.core.repository.mysql;
 import lombok.Data;
 
 /**
- * Flat row of the `FSFolder` table (mongo FSFolder collection). customTags is a
+ * Flat row of the `fs_folder` table (mongo FSFolder collection). customTags is a
  * mongo Map sub document, persisted as a JSON text column.
  */
 @Data

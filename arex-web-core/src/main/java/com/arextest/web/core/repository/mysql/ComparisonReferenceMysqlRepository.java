@@ -25,7 +25,7 @@ public class ComparisonReferenceMysqlRepository
 
   @Autowired
   public ComparisonReferenceMysqlRepository(ComparisonConfigMapper mapper) {
-    this.delegate = new ComparisonConfigMysqlDelegate<>(mapper, "ConfigComparisonReference",
+    this.delegate = new ComparisonConfigMysqlDelegate<>(mapper, "config_comparison_reference",
         ConfigComparisonReferenceCollection.class,
         ConfigComparisonReferenceMapper.INSTANCE::dtoFromDao,
         ConfigComparisonReferenceMapper.INSTANCE::daoFromDto,

@@ -28,7 +28,7 @@
 -- =====================================================================
 
 -- User (mongo: User). favorite_apps is a JSON array.
-CREATE TABLE IF NOT EXISTS `User` (
+CREATE TABLE IF NOT EXISTS `user` (
   `id`                      VARCHAR(64)  NOT NULL,
   `user_name`               VARCHAR(255) DEFAULT NULL,
   `verification_code`       VARCHAR(64)  DEFAULT NULL,
@@ -49,16 +49,16 @@ CREATE TABLE IF NOT EXISTS `User` (
 --   GET /api/login/refresh/admin@arex.com  ->  returns accessToken/refreshToken
 -- then call business APIs with header  access-token: <accessToken>.
 -- Idempotent: guarded by user_name so re-running the script never duplicates it.
-INSERT INTO `User`
+INSERT INTO `user`
   (`id`, `user_name`, `verification_code`, `verification_time`, `profile`, `favorite_apps`,
    `status`, `data_change_create_time`, `data_change_update_time`)
 SELECT 'arexofflineadmin0000000000000001', 'admin@arex.com', NULL, NULL, NULL, NULL,
        1, UNIX_TIMESTAMP(NOW(3)) * 1000, UNIX_TIMESTAMP(NOW(3)) * 1000
 FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM `User` WHERE `user_name` = 'admin@arex.com');
+WHERE NOT EXISTS (SELECT 1 FROM `user` WHERE `user_name` = 'admin@arex.com');
 
 -- UserWorkspace (mongo: UserWorkspace). (user_name, workspace_id) unique.
-CREATE TABLE IF NOT EXISTS `UserWorkspace` (
+CREATE TABLE IF NOT EXISTS `user_workspace` (
   `id`                      VARCHAR(64)  NOT NULL,
   `user_name`               VARCHAR(255) NOT NULL,
   `workspace_id`            VARCHAR(64)  NOT NULL,
@@ -77,7 +77,7 @@ CREATE TABLE IF NOT EXISTS `UserWorkspace` (
 -- =====================================================================
 
 -- FSTree (mongo: FSTree). roots is the whole workspace tree (JSON array).
-CREATE TABLE IF NOT EXISTS `FSTree` (
+CREATE TABLE IF NOT EXISTS `fs_tree` (
   `id`                      VARCHAR(64)  NOT NULL,
   `workspace_name`          VARCHAR(255) DEFAULT NULL,
   `user_name`               VARCHAR(255) DEFAULT NULL,
@@ -88,7 +88,7 @@ CREATE TABLE IF NOT EXISTS `FSTree` (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- FSFolder (mongo: FSFolder). custom_tags is a JSON object.
-CREATE TABLE IF NOT EXISTS `FSFolder` (
+CREATE TABLE IF NOT EXISTS `fs_folder` (
   `id`                      VARCHAR(64)  NOT NULL,
   `workspace_id`            VARCHAR(64)  DEFAULT NULL,
   `parent_id`               VARCHAR(64)  DEFAULT NULL,
@@ -102,7 +102,7 @@ CREATE TABLE IF NOT EXISTS `FSFolder` (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- FSInterface (mongo: FSInterface). Whole document in `doc`.
-CREATE TABLE IF NOT EXISTS `FSInterface` (
+CREATE TABLE IF NOT EXISTS `fs_interface` (
   `id`                      VARCHAR(64)  NOT NULL,
   `workspace_id`            VARCHAR(64)  DEFAULT NULL,
   `parent_id`               VARCHAR(64)  DEFAULT NULL,
@@ -115,7 +115,7 @@ CREATE TABLE IF NOT EXISTS `FSInterface` (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- FSCase (mongo: FSCase). Whole document in `doc`.
-CREATE TABLE IF NOT EXISTS `FSCase` (
+CREATE TABLE IF NOT EXISTS `fs_case` (
   `id`                      VARCHAR(64)  NOT NULL,
   `workspace_id`            VARCHAR(64)  DEFAULT NULL,
   `parent_id`               VARCHAR(64)  DEFAULT NULL,
@@ -128,7 +128,7 @@ CREATE TABLE IF NOT EXISTS `FSCase` (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- FSTraceLog (mongo: FSTraceLog). node / items keep zstd+base64 payloads.
-CREATE TABLE IF NOT EXISTS `FSTraceLog` (
+CREATE TABLE IF NOT EXISTS `fs_trace_log` (
   `id`                      VARCHAR(64)  NOT NULL,
   `workspace_id`            VARCHAR(64)  DEFAULT NULL,
   `trace_type`              INT          DEFAULT NULL,
@@ -166,7 +166,7 @@ CREATE TABLE IF NOT EXISTS `ConfigComparisonExclusions` (
   KEY `idx_interface` (`fs_interface_id`)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
-CREATE TABLE IF NOT EXISTS `ConfigComparisonInclusions` (
+CREATE TABLE IF NOT EXISTS `config_comparison_inclusions` (
   `id`                      VARCHAR(64)  NOT NULL,
   `app_id`                  VARCHAR(128) DEFAULT NULL,
   `operation_id`            VARCHAR(64)  DEFAULT NULL,
@@ -182,7 +182,7 @@ CREATE TABLE IF NOT EXISTS `ConfigComparisonInclusions` (
   KEY `idx_interface` (`fs_interface_id`)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
-CREATE TABLE IF NOT EXISTS `ConfigComparisonIgnoreCategory` (
+CREATE TABLE IF NOT EXISTS `config_comparison_ignore_category` (
   `id`                      VARCHAR(64)  NOT NULL,
   `app_id`                  VARCHAR(128) DEFAULT NULL,
   `operation_id`            VARCHAR(64)  DEFAULT NULL,
@@ -198,7 +198,7 @@ CREATE TABLE IF NOT EXISTS `ConfigComparisonIgnoreCategory` (
   KEY `idx_interface` (`fs_interface_id`)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
-CREATE TABLE IF NOT EXISTS `ConfigComparisonListSort` (
+CREATE TABLE IF NOT EXISTS `config_comparison_list_sort` (
   `id`                      VARCHAR(64)  NOT NULL,
   `app_id`                  VARCHAR(128) DEFAULT NULL,
   `operation_id`            VARCHAR(64)  DEFAULT NULL,
@@ -214,7 +214,7 @@ CREATE TABLE IF NOT EXISTS `ConfigComparisonListSort` (
   KEY `idx_interface` (`fs_interface_id`)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
-CREATE TABLE IF NOT EXISTS `ConfigComparisonReference` (
+CREATE TABLE IF NOT EXISTS `config_comparison_reference` (
   `id`                      VARCHAR(64)  NOT NULL,
   `app_id`                  VARCHAR(128) DEFAULT NULL,
   `operation_id`            VARCHAR(64)  DEFAULT NULL,
@@ -230,7 +230,7 @@ CREATE TABLE IF NOT EXISTS `ConfigComparisonReference` (
   KEY `idx_interface` (`fs_interface_id`)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
-CREATE TABLE IF NOT EXISTS `ConfigComparisonTransform` (
+CREATE TABLE IF NOT EXISTS `config_comparison_transform` (
   `id`                      VARCHAR(64)  NOT NULL,
   `app_id`                  VARCHAR(128) DEFAULT NULL,
   `operation_id`            VARCHAR(64)  DEFAULT NULL,
@@ -246,7 +246,7 @@ CREATE TABLE IF NOT EXISTS `ConfigComparisonTransform` (
   KEY `idx_interface` (`fs_interface_id`)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
-CREATE TABLE IF NOT EXISTS `ConfigComparisonEncryption` (
+CREATE TABLE IF NOT EXISTS `config_comparison_encryption` (
   `id`                      VARCHAR(64)  NOT NULL,
   `app_id`                  VARCHAR(128) DEFAULT NULL,
   `operation_id`            VARCHAR(64)  DEFAULT NULL,
@@ -268,7 +268,7 @@ CREATE TABLE IF NOT EXISTS `ConfigComparisonEncryption` (
 
 -- ServletMocker (mongo: ServletMocker). Read-only in arex-api; `index` is the
 -- pagination cursor column (a MySQL reserved word, hence backticked).
-CREATE TABLE IF NOT EXISTS `ServletMocker` (
+CREATE TABLE IF NOT EXISTS `servlet_mocker` (
   `id`                      VARCHAR(64)  NOT NULL,
   `app_id`                  VARCHAR(128) DEFAULT NULL,
   `path`                    VARCHAR(512) DEFAULT NULL,
@@ -282,7 +282,7 @@ CREATE TABLE IF NOT EXISTS `ServletMocker` (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- PreprocessConfig (mongo: PreprocessConfig). name is the unique upsert key.
-CREATE TABLE IF NOT EXISTS `PreprocessConfig` (
+CREATE TABLE IF NOT EXISTS `preprocess_config` (
   `id`                      VARCHAR(64)  NOT NULL,
   `name`                    VARCHAR(255) NOT NULL,
   `index`                   INT          DEFAULT NULL,
@@ -293,7 +293,7 @@ CREATE TABLE IF NOT EXISTS `PreprocessConfig` (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- MessagePreprocess (mongo: MessagePreprocess). (key, path) unique upsert key.
-CREATE TABLE IF NOT EXISTS `MessagePreprocess` (
+CREATE TABLE IF NOT EXISTS `message_preprocess` (
   `id`                      VARCHAR(64)  NOT NULL,
   `key`                     VARCHAR(255) NOT NULL,
   `path`                    VARCHAR(512) NOT NULL DEFAULT '',
@@ -306,7 +306,7 @@ CREATE TABLE IF NOT EXISTS `MessagePreprocess` (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- Label (mongo: Label). id is the upsert key.
-CREATE TABLE IF NOT EXISTS `Label` (
+CREATE TABLE IF NOT EXISTS `label` (
   `id`                      VARCHAR(64)  NOT NULL,
   `label_name`              VARCHAR(255) DEFAULT NULL,
   `color`                   VARCHAR(64)  DEFAULT NULL,
@@ -318,7 +318,7 @@ CREATE TABLE IF NOT EXISTS `Label` (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- Environment (mongo: Environment). Whole document in `doc`.
-CREATE TABLE IF NOT EXISTS `Environment` (
+CREATE TABLE IF NOT EXISTS `environment` (
   `id`                      VARCHAR(64)  NOT NULL,
   `workspace_id`            VARCHAR(64)  DEFAULT NULL,
   `doc`                     LONGTEXT     DEFAULT NULL COMMENT 'JSON of EnvironmentCollection',
@@ -340,7 +340,7 @@ CREATE TABLE IF NOT EXISTS `logs` (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- ReplayScheduleConfig (mongo: ReplayScheduleConfig). appId unique key.
-CREATE TABLE IF NOT EXISTS `ReplayScheduleConfig` (
+CREATE TABLE IF NOT EXISTS `replay_schedule_config` (
   `id`                      VARCHAR(64)  NOT NULL,
   `app_id`                  VARCHAR(128) NOT NULL,
   `doc`                     LONGTEXT     DEFAULT NULL COMMENT 'JSON of ScheduleCollection',
@@ -351,7 +351,7 @@ CREATE TABLE IF NOT EXISTS `ReplayScheduleConfig` (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- SceneInfo (mongo: SceneInfo). Whole document in `doc`; query keys promoted.
-CREATE TABLE IF NOT EXISTS `SceneInfo` (
+CREATE TABLE IF NOT EXISTS `scene_info` (
   `id`                      VARCHAR(64)  NOT NULL,
   `plan_id`                 VARCHAR(64)  DEFAULT NULL,
   `plan_item_id`            VARCHAR(64)  DEFAULT NULL,
@@ -367,7 +367,7 @@ CREATE TABLE IF NOT EXISTS `SceneInfo` (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- AppContract (mongo: AppContract). Flat; `contract` holds the serialized text.
-CREATE TABLE IF NOT EXISTS `AppContract` (
+CREATE TABLE IF NOT EXISTS `app_contract` (
   `id`                      VARCHAR(64)  NOT NULL,
   `app_id`                  VARCHAR(128) DEFAULT NULL,
   `contract_type`           INT          DEFAULT NULL,
@@ -387,7 +387,7 @@ CREATE TABLE IF NOT EXISTS `AppContract` (
 -- =====================================================================
 
 -- CaseSummary (mongo: CaseSummary). Whole document in `doc`.
-CREATE TABLE IF NOT EXISTS `CaseSummary` (
+CREATE TABLE IF NOT EXISTS `case_summary` (
   `id`                      VARCHAR(64)  NOT NULL,
   `plan_id`                 VARCHAR(64)  DEFAULT NULL,
   `plan_item_id`            VARCHAR(64)  DEFAULT NULL,
@@ -401,7 +401,7 @@ CREATE TABLE IF NOT EXISTS `CaseSummary` (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- ReportDiffAggStatistic (mongo: ReportDiffAggStatistic). Whole document in `doc`.
-CREATE TABLE IF NOT EXISTS `ReportDiffAggStatistic` (
+CREATE TABLE IF NOT EXISTS `report_diff_agg_statistic` (
   `id`                      VARCHAR(64)  NOT NULL,
   `plan_id`                 VARCHAR(64)  DEFAULT NULL,
   `plan_item_id`            VARCHAR(64)  DEFAULT NULL,
@@ -416,7 +416,7 @@ CREATE TABLE IF NOT EXISTS `ReportDiffAggStatistic` (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- ReportPlanItemStatistic (mongo: ReportPlanItemStatistic). Whole document in `doc`.
-CREATE TABLE IF NOT EXISTS `ReportPlanItemStatistic` (
+CREATE TABLE IF NOT EXISTS `report_plan_item_statistic` (
   `id`                      VARCHAR(64)  NOT NULL,
   `plan_item_id`            VARCHAR(64)  DEFAULT NULL,
   `plan_id`                 VARCHAR(64)  DEFAULT NULL,
@@ -429,7 +429,7 @@ CREATE TABLE IF NOT EXISTS `ReportPlanItemStatistic` (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- ReportPlanStatistic (mongo: ReportPlanStatistic). Whole document in `doc`.
-CREATE TABLE IF NOT EXISTS `ReportPlanStatistic` (
+CREATE TABLE IF NOT EXISTS `report_plan_statistic` (
   `id`                      VARCHAR(64)  NOT NULL,
   `plan_id`                 VARCHAR(64)  DEFAULT NULL,
   `app_id`                  VARCHAR(128) DEFAULT NULL,
@@ -447,7 +447,7 @@ CREATE TABLE IF NOT EXISTS `ReportPlanStatistic` (
 -- =====================================================================
 
 -- ManualReportPlan (mongo: ManualReportPlan). Whole document in `doc`.
-CREATE TABLE IF NOT EXISTS `ManualReportPlan` (
+CREATE TABLE IF NOT EXISTS `manual_report_plan` (
   `id`                      VARCHAR(64)  NOT NULL,
   `doc`                     LONGTEXT     DEFAULT NULL COMMENT 'JSON of ManualReportPlanCollection',
   `data_change_create_time` BIGINT       DEFAULT NULL,
@@ -456,7 +456,7 @@ CREATE TABLE IF NOT EXISTS `ManualReportPlan` (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- ManualReportPlanItem (mongo: ManualReportPlanItem). planId is the logical FK.
-CREATE TABLE IF NOT EXISTS `ManualReportPlanItem` (
+CREATE TABLE IF NOT EXISTS `manual_report_plan_item` (
   `id`                      VARCHAR(64)  NOT NULL,
   `plan_id`                 VARCHAR(64)  DEFAULT NULL,
   `doc`                     LONGTEXT     DEFAULT NULL COMMENT 'JSON of ManualReportPlanItemCollection',
@@ -467,7 +467,7 @@ CREATE TABLE IF NOT EXISTS `ManualReportPlanItem` (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- ManualReportCase (mongo: ManualReportCase). planItemId FK + diffResultCode.
-CREATE TABLE IF NOT EXISTS `ManualReportCase` (
+CREATE TABLE IF NOT EXISTS `manual_report_case` (
   `id`                      VARCHAR(64)  NOT NULL,
   `plan_item_id`            VARCHAR(64)  DEFAULT NULL,
   `diff_result_code`        INT          DEFAULT NULL,

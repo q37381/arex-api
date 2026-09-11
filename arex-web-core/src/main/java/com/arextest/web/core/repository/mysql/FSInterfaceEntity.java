@@ -3,7 +3,7 @@ package com.arextest.web.core.repository.mysql;
 import lombok.Data;
 
 /**
- * Row of the `FSInterface` table (mongo FSInterface collection). The interface
+ * Row of the `fs_interface` table (mongo FSInterface collection). The interface
  * has ~10 deeply nested sub documents (address, body, scripts, headers, params,
  * auth, customTags, labelIds ...), so the full collection is persisted as one
  * JSON `doc` column, while the few queried fields (workspaceId, parentId, name)
