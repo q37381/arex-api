@@ -73,7 +73,7 @@ public interface ReplayCompareResultMapper {
   long countByPlanId(@Param("planId") String planId);
 
   @Select("SELECT " + COLUMNS + " FROM replay_compare_result WHERE plan_id = #{planId} "
-      + "ORDER BY id LIMIT #{offset}, #{limit}")
+      + "ORDER BY auto_id LIMIT #{offset}, #{limit}")
   List<ReplayCompareResultEntity> selectByPlanIdPaged(@Param("planId") String planId,
       @Param("offset") int offset, @Param("limit") int limit);
 

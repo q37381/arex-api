@@ -43,7 +43,7 @@ public interface ReportPlanStatisticMapper {
       + "<if test='planId != null'>AND plan_id = #{planId}</if>"
       + "<if test='appId != null'>AND app_id = #{appId}</if>"
       + "<if test='targetImageId != null'>AND target_image_id = #{targetImageId}</if>"
-      + "</where>ORDER BY plan_id DESC LIMIT #{offset}, #{limit}</script>")
+      + "</where>ORDER BY auto_id DESC LIMIT #{offset}, #{limit}</script>")
   List<ReportPlanStatisticEntity> selectPage(@Param("planId") String planId,
       @Param("appId") String appId, @Param("targetImageId") String targetImageId,
       @Param("offset") int offset, @Param("limit") int limit);
