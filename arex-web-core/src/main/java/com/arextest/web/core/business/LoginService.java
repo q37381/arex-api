@@ -45,6 +45,16 @@ public class LoginService {
   @Value("${arex.api.offline-login.code:888888}")
   private String offlineLoginCode;
 
+  /**
+   * Db-code login switch (temporary / manual account management). When enabled,
+   * accounts are inserted by hand into the {@code user} table with a static
+   * {@code verification_code}, and login compares the submitted code directly
+   * against that stored column - no email is sent and the code is never rotated.
+   * Takes precedence over the offline-login master code. Keep disabled in production.
+   */
+  @Value("${arex.api.db-code-login.enabled:false}")
+  private boolean dbCodeLoginEnabled;
+
   @Resource
   private UserRepository userRepository;
 
@@ -58,6 +68,12 @@ public class LoginService {
   private JWTService jwtService;
 
   public Boolean sendVerifyCodeByEmail(String emailTo) {
+    // Db-code login: the code is managed manually in the user table, so never send
+    // mail and never overwrite the stored verification_code. Login happens in verify().
+    if (dbCodeLoginEnabled) {
+      LOGGER.info("Db-code login enabled, skipping verification-code email for [{}]", emailTo);
+      return true;
+    }
     // Offline login: the external mail service is unreachable, so skip sending and
     // let the fixed offline code (arex.api.offline-login.code) authenticate the
     // user in verify(). The account is created on demand so it can log in directly.
@@ -86,7 +102,14 @@ public class LoginService {
     VerifyResponseType responseType = new VerifyResponseType();
 
     boolean exist;
-    if (offlineLoginEnabled && offlineLoginCode.equals(request.getVerificationCode())) {
+    if (dbCodeLoginEnabled) {
+      // Db-code login: query the manually-managed account and compare the submitted
+      // code against the stored verification_code column - no 5-minute window, no
+      // code rotation.
+      UserDto stored = userRepository.queryUserProfile(request.getUserName());
+      exist = stored != null && StringUtils.isNotBlank(stored.getVerificationCode())
+          && stored.getVerificationCode().equals(request.getVerificationCode());
+    } else if (offlineLoginEnabled && offlineLoginCode.equals(request.getVerificationCode())) {
       // Offline master code: accept without the emailed code / 5-minute window,
       // creating the account on demand so post-login queries work normally.
       ensureOfflineUser(request.getUserName());

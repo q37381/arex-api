@@ -49,10 +49,9 @@ public class UserMysqlRepository implements UserRepository {
     if (entity == null) {
       return null;
     }
-    UserDto dto = toDto(entity);
-    // mongo projection excludes verificationCode from the profile query
-    dto.setVerificationCode(null);
-    return dto;
+    // Keep the stored verification_code so the temporary db-code login can compare
+    // it; the profile REST contract does not expose this field, so it is not leaked.
+    return toDto(entity);
   }
 
   @Override

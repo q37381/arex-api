@@ -217,6 +217,9 @@ public class FileSystemService {
   @Resource
   private ConfigRepositoryProvider<ScheduleConfiguration> scheduleConfigurationProvider;
 
+  @Resource
+  private com.arextest.config.repository.SystemConfigurationRepository systemConfigurationRepository;
+
   public FSAddItemResponseType addItemForController(FSAddItemRequestType request) {
     FSAddItemResponseType response = new FSAddItemResponseType();
     MutablePair<String, FSTreeDto> tuple = addItem(request);
@@ -999,14 +1002,16 @@ public class FileSystemService {
   public KeyValuePairDto generateSkipMockHeader(String appId) {
     List<ScheduleConfiguration> scheduleConfigurations = scheduleConfigurationProvider.listBy(
         appId);
-    if (CollectionUtils.isEmpty(scheduleConfigurations)) {
+    Map<String, Set<String>> excludeOperationMap = CollectionUtils.isEmpty(scheduleConfigurations)
+        ? null : scheduleConfigurations.get(0).getExcludeOperationMap();
+    // SkipMock: fall back to the global default when the app has configured none
+    if (MapUtils.isEmpty(excludeOperationMap)) {
+      excludeOperationMap = loadGlobalSkipMockOperations();
+    }
+    if (MapUtils.isEmpty(excludeOperationMap)) {
       return null;
     }
-    ScheduleConfiguration scheduleConfiguration = scheduleConfigurations.get(0);
-    if (MapUtils.isEmpty(scheduleConfiguration.getExcludeOperationMap())) {
-      return null;
-    }
-    String kvValue = JsonUtils.toJsonString(scheduleConfiguration.getExcludeOperationMap());
+    String kvValue = JsonUtils.toJsonString(excludeOperationMap);
     if (StringUtils.isBlank(kvValue)) {
       return null;
     }
@@ -1015,6 +1020,18 @@ public class FileSystemService {
     kvDto.setValue(kvValue);
     kvDto.setActive(true);
     return kvDto;
+  }
+
+  private Map<String, Set<String>> loadGlobalSkipMockOperations() {
+    try {
+      com.arextest.config.model.dto.system.ReplayGlobalDefault replay =
+          systemConfigurationRepository.getGlobalConfig(
+              com.arextest.config.system.SystemConfigKeys.REPLAY_GLOBAL_DEFAULT);
+      return replay == null ? null : replay.getExcludeOperationMap();
+    } catch (RuntimeException e) {
+      LOGGER.error("load replay_global_default for skipMock failed", e);
+      return null;
+    }
   }
 
   private void setAddressEndpoint(String planId, AddressDto addressDto) {

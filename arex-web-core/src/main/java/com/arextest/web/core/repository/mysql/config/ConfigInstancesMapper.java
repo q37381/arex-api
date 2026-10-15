@@ -16,8 +16,9 @@ import org.apache.ibatis.annotations.Select;
 public interface ConfigInstancesMapper {
 
   String COLUMNS = "auto_id, id, app_id, host, record_version, data_update_time, agent_status, "
-      + "tags, system_env, system_properties, extend_field, data_change_create_time, "
-      + "data_change_update_time";
+      + "tags, system_env, system_properties, extend_field, last_load_time, last_load_version, "
+      + "last_load_config, last_heartbeat_time, agent_current_rate, agent_decelerate_code, "
+      + "data_change_create_time, data_change_update_time";
 
   @Select("SELECT " + COLUMNS + " FROM config_instances WHERE app_id = #{appId}")
   List<Instances> selectByAppId(@Param("appId") String appId);

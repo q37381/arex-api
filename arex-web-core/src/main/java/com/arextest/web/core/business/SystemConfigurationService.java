@@ -6,7 +6,10 @@ import com.arextest.config.model.dao.config.SystemConfigurationCollection;
 import com.arextest.config.model.dto.system.ComparePluginInfo;
 import com.arextest.config.model.dto.system.SystemConfiguration;
 import com.arextest.config.repository.SystemConfigurationRepository;
+import com.arextest.config.system.SystemConfigKey;
+import com.arextest.config.system.SystemConfigKeys;
 import com.arextest.diff.service.DecompressService;
+import com.arextest.web.model.contract.contracts.config.GlobalDefaultConfigType;
 import com.arextest.web.model.contract.contracts.config.SystemConfigWithProperties;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -101,6 +104,58 @@ public class SystemConfigurationService {
 
   public boolean deleteSystemConfigByKey(String key) {
     return systemConfigurationRepository.deleteConfig(key);
+  }
+
+  /**
+   * Persist the global configuration defaults. A {@code null} category (an empty collection
+   * likewise) removes the stored key so resolvers fall back to the built-in YAML default. Adding a
+   * new category needs only a new {@link SystemConfigKey} constant and the matching contract
+   * field - no per-key switch.
+   */
+  public boolean saveGlobalDefaults(GlobalDefaultConfigType config) {
+    if (config == null) {
+      return false;
+    }
+    boolean flag = true;
+    flag &= upsertGlobal(SystemConfigKeys.RECORD_GLOBAL_DEFAULT, config.getRecordGlobalDefault());
+    flag &= upsertGlobal(SystemConfigKeys.DYNAMIC_CLASS_GLOBAL_DEFAULT,
+        config.getDynamicClassGlobalDefault());
+    flag &= upsertGlobal(SystemConfigKeys.REPLAY_GLOBAL_DEFAULT, config.getReplayGlobalDefault());
+    flag &= upsertGlobal(SystemConfigKeys.COMPARE_GLOBAL_DEFAULT, config.getCompareGlobalDefault());
+    return flag;
+  }
+
+  private boolean upsertGlobal(SystemConfigKey<?> key, Object value) {
+    try {
+      boolean empty = value == null
+          || (value instanceof java.util.Collection && ((java.util.Collection<?>) value).isEmpty());
+      if (empty) {
+        // Deleting is idempotent here: the UI sends null for every category left blank, and a key
+        // that was never stored removes 0 rows while already being in the wanted state.
+        systemConfigurationRepository.deleteConfig(key.key());
+        return true;
+      }
+      return systemConfigurationRepository.saveGlobalConfig(key, value);
+    } catch (RuntimeException e) {
+      LOGGER.error("save global default {} failed", key.key(), e);
+      return false;
+    }
+  }
+
+  /**
+   * Read back the global configuration defaults for the settings UI.
+   */
+  public GlobalDefaultConfigType getGlobalDefaults() {
+    GlobalDefaultConfigType result = new GlobalDefaultConfigType();
+    result.setRecordGlobalDefault(
+        systemConfigurationRepository.getGlobalConfig(SystemConfigKeys.RECORD_GLOBAL_DEFAULT));
+    result.setDynamicClassGlobalDefault(systemConfigurationRepository
+        .getGlobalConfig(SystemConfigKeys.DYNAMIC_CLASS_GLOBAL_DEFAULT));
+    result.setReplayGlobalDefault(
+        systemConfigurationRepository.getGlobalConfig(SystemConfigKeys.REPLAY_GLOBAL_DEFAULT));
+    result.setCompareGlobalDefault(
+        systemConfigurationRepository.getGlobalConfig(SystemConfigKeys.COMPARE_GLOBAL_DEFAULT));
+    return result;
   }
 
   private List<String> identifyTransformMethod(ComparePluginInfo comparePluginInfo) {

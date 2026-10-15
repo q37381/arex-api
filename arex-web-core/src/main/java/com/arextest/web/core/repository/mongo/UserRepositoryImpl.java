@@ -57,8 +57,9 @@ public class UserRepositoryImpl implements UserRepository {
 
   @Override
   public UserDto queryUserProfile(String userName) {
+    // Keep the stored verificationCode so the temporary db-code login can compare it;
+    // the profile REST contract does not expose this field, so it is not leaked.
     Query query = Query.query(Criteria.where(USER_NAME).is(userName));
-    query.fields().exclude(VERIFICATION_CODE);
     UserCollection dao = mongoTemplate.findOne(query, UserCollection.class);
     return UserMapper.INSTANCE.dtoFromDao(dao);
   }

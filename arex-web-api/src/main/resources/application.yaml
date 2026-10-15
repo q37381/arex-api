@@ -47,6 +47,11 @@ arex:
   cache:
     # cache/lock provider: local(in-process, single instance) | redis(shared, multi instance)
     provider: ${AREX_CACHE_PROVIDER:local}
+  # comma separated accounts allowed to write the globally effective configuration; the
+  # "admin_users" document of config_system takes precedence once maintained, and an empty list
+  # in both places leaves every account writable (unprotected)
+  admin:
+    users: ${AREX_ADMIN_USERS:admin@arex.com}
   config:
     # default for replay schedule settings
     default:
@@ -80,6 +85,12 @@ arex:
     offline-login:
       enabled: ${AREX_OFFLINE_LOGIN:true}
       code: ${AREX_OFFLINE_LOGIN_CODE:888888}
+    # db-code login (temporary): accounts are inserted manually into the `user`
+    # table with a static verification_code; login compares the submitted code
+    # directly against that column - no email, no 5-minute window, no rotation.
+    # Takes precedence over offline-login. Set enabled=false in production.
+    db-code-login:
+      enabled: ${AREX_DB_CODE_LOGIN:true}
     case:
       inherited: true
     redis:
