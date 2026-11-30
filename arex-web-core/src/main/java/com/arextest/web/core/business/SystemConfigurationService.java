@@ -4,11 +4,13 @@ import com.arextest.common.model.classloader.RemoteJarClassLoader;
 import com.arextest.common.utils.RemoteJarLoaderUtils;
 import com.arextest.config.model.dao.config.SystemConfigurationCollection;
 import com.arextest.config.model.dto.system.ComparePluginInfo;
+import com.arextest.config.model.dto.system.RecordGlobalDefault;
 import com.arextest.config.model.dto.system.SystemConfiguration;
 import com.arextest.config.repository.SystemConfigurationRepository;
 import com.arextest.config.system.SystemConfigKey;
 import com.arextest.config.system.SystemConfigKeys;
 import com.arextest.diff.service.DecompressService;
+import com.arextest.web.core.business.config.record.RecordGlobalDefaultSeeder;
 import com.arextest.web.model.contract.contracts.config.GlobalDefaultConfigType;
 import com.arextest.web.model.contract.contracts.config.SystemConfigWithProperties;
 import java.io.IOException;
@@ -36,6 +38,9 @@ public class SystemConfigurationService {
 
   @Resource
   private ConfigLoadService configLoadService;
+
+  @Resource
+  private RecordGlobalDefaultSeeder recordGlobalDefaultSeeder;
 
   public boolean saveConfig(SystemConfiguration systemConfiguration) {
     List<SystemConfiguration> systemConfigurations = new ArrayList<>();
@@ -116,12 +121,19 @@ public class SystemConfigurationService {
     if (config == null) {
       return false;
     }
-    boolean flag = true;
-    flag &= upsertGlobal(SystemConfigKeys.RECORD_GLOBAL_DEFAULT, config.getRecordGlobalDefault());
+    boolean recordSaved = upsertGlobal(SystemConfigKeys.RECORD_GLOBAL_DEFAULT,
+        config.getRecordGlobalDefault());
+    boolean flag = recordSaved;
     flag &= upsertGlobal(SystemConfigKeys.DYNAMIC_CLASS_GLOBAL_DEFAULT,
         config.getDynamicClassGlobalDefault());
     flag &= upsertGlobal(SystemConfigKeys.REPLAY_GLOBAL_DEFAULT, config.getReplayGlobalDefault());
     flag &= upsertGlobal(SystemConfigKeys.COMPARE_GLOBAL_DEFAULT, config.getCompareGlobalDefault());
+    if (recordSaved) {
+      // Seed once the global value is durable: applications still holding a blank recording field
+      // start showing the same value the agent resolves at pull time. The seeding is best-effort,
+      // a failure must not turn a successful global save into an error response.
+      seedRecordGlobalDefault(config.getRecordGlobalDefault());
+    }
     return flag;
   }
 
@@ -139,6 +151,14 @@ public class SystemConfigurationService {
     } catch (RuntimeException e) {
       LOGGER.error("save global default {} failed", key.key(), e);
       return false;
+    }
+  }
+
+  private void seedRecordGlobalDefault(RecordGlobalDefault global) {
+    try {
+      recordGlobalDefaultSeeder.seed(global);
+    } catch (RuntimeException e) {
+      LOGGER.error("seed record global default failed", e);
     }
   }
 

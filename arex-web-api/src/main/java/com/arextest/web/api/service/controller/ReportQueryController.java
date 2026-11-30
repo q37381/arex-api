@@ -76,6 +76,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -117,6 +118,16 @@ public class ReportQueryController {
   private RecordService recordService;
   @Resource
   private ScheduleService scheduleService;
+
+  /**
+   * default time window of the recorded case queries, in days
+   */
+  @Value("${arex.report.record-query-days:30}")
+  private int recordQueryDays;
+
+  private long defaultBeginTime() {
+    return System.currentTimeMillis() - recordQueryDays * 24L * 60 * 60 * 1000;
+  }
 
   @PostMapping("/analyzeCompareResults")
   @ResponseBody
@@ -378,7 +389,7 @@ public class ReportQueryController {
     long currentTime = System.currentTimeMillis();
 
     if (requestType.getBeginTime() == null) {
-      requestType.setBeginTime(currentTime - 4 * 24 * 60 * 60 * 1000L);
+      requestType.setBeginTime(defaultBeginTime());
     }
     if (requestType.getEndTime() == null) {
       requestType.setEndTime(currentTime);
@@ -397,7 +408,7 @@ public class ReportQueryController {
     long currentTime = System.currentTimeMillis();
 
     if (requestType.getBeginTime() == null) {
-      requestType.setBeginTime(currentTime - 4 * 24 * 60 * 60 * 1000L);
+      requestType.setBeginTime(defaultBeginTime());
     }
     if (requestType.getEndTime() == null) {
       requestType.setEndTime(currentTime);
@@ -412,7 +423,7 @@ public class ReportQueryController {
     long currentTime = System.currentTimeMillis();
 
     if (requestType.getBeginTime() == null) {
-      requestType.setBeginTime(currentTime - 4 * 24 * 60 * 60 * 1000L);
+      requestType.setBeginTime(defaultBeginTime());
     }
     if (requestType.getEndTime() == null) {
       requestType.setEndTime(currentTime);

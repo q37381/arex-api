@@ -1,6 +1,7 @@
 package com.arextest.web.model.contract.contracts.record;
 
 import java.util.List;
+import java.util.Map;
 import lombok.Data;
 
 @Data
@@ -19,5 +20,10 @@ public class ListRecordResponseType {
     private String recordId;
     private Long createTime;
     private String operationType;
+    private Long expirationTime;
+    /**
+     * tags written when recording, e.g. {"framework":"1.0.0"}
+     */
+    private Map<String, String> tags;
   }
 }

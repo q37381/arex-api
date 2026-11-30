@@ -124,6 +124,7 @@ public class RecordService {
     output.setPageIndex(input.getPageIndex());
     output.setOperation(input.getOperationName());
     output.setPageSize(input.getPageSize());
+    output.setTags(input.getTags());
     return output;
   }
 
@@ -132,6 +133,8 @@ public class RecordService {
     output.setRecordId(input.getRecordId());
     output.setCreateTime(input.getCreationTime());
     output.setOperationType(operationType);
+    output.setExpirationTime(input.getExpirationTime());
+    output.setTags(input.getTags());
     return output;
   }
 }
